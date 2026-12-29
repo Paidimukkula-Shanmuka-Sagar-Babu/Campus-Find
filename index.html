@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusFind | Smart Lost & Found</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand"><span class="brand-mark">⌕</span> CampusFind</div>
+    <nav aria-label="Main navigation">
+      <button class="active" data-page="home">Home</button>
+      <button data-page="browse">Browse Items</button>
+      <button data-page="lost">Report Lost</button>
+      <button data-page="found">Report Found</button>
+      <button data-page="admin">Admin</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="home" class="page active">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Your campus. Connected.</div>
+        <h1>Lost Something<br>on Campus?</h1>
+        <p>Misplaced an item or found something that belongs to someone? CampusFind makes it easier for our college community to reconnect with their belongings.</p>
+        <div class="actions">
+          <button class="btn primary" onclick="showPage('lost')">I Lost Something</button>
+          <button class="btn light" onclick="showPage('found')">I Found Something</button>
+        </div>
+      </div>
+      <div class="hero-art">
+        <div class="orbit"><span>🎒</span><b class="float f1">Found it!</b><b class="float f2">Back to its owner</b></div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><strong id="homeTotal">0</strong><span>Community reports</span></div>
+      <div class="stat"><strong id="homeLost">0</strong><span>Items reported lost</span></div>
+      <div class="stat"><strong id="homeFound">0</strong><span>Items reported found</span></div>
+    </div>
+    <div class="section-head">
+      <div><h2>Recently reported</h2><p>Latest items shared by the campus community</p></div>
+      <button class="btn outline small" onclick="showPage('browse')">View all items →</button>
+    </div>
+    <div class="cards" id="recentCards"></div>
+  </section>
+
+  <!-- REPORT LOST -->
+  <section id="lost" class="page">
+    <div class="form-wrap">
+      <h1 class="page-title">Report a lost item</h1>
+      <p class="sub">Tell us what you misplaced. Add enough detail to help identify it.</p>
+      <form id="lostForm" class="panel report-form" data-type="Lost">
+        <div class="form-grid">
+          <div class="field"><label for="lostName">Item name *</label><input id="lostName" name="name" placeholder="e.g. Blue water bottle" required maxlength="60"></div>
+          <div class="field"><label for="lostCategory">Category *</label>
+            <select id="lostCategory" name="category" required>
+              <option value="">Choose category</option><option>Electronics</option><option>Books & Stationery</option><option>IDs & Cards</option><option>Bags</option><option>Accessories</option><option>Keys</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field full"><label for="lostDesc">Item description *</label><textarea id="lostDesc" name="description" placeholder="Colour, brand, marks or other identifying details..." required maxlength="500"></textarea></div>
+          <div class="field"><label for="lostLocation">Last seen location *</label><input id="lostLocation" name="location" placeholder="e.g. Library, Block B" required maxlength="100"></div>
+          <div class="field"><label for="lostDate">Date and approximate time *</label><input id="lostDate" name="date" type="datetime-local" required></div>
+          <div class="field full"><label for="lostPhoto">Upload item photo (optional)</label><input id="lostPhoto" name="photo" type="file" accept="image/*"><span class="hint">Maximum 5 MB. Stored securely in cloud storage.</span></div>
+        </div>
+        <div class="form-actions"><button class="btn primary" type="submit">Submit lost report</button><button class="btn outline" type="reset">Clear</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- REPORT FOUND -->
+  <section id="found" class="page">
+    <div class="form-wrap">
+      <h1 class="page-title">Report a found item</h1>
+      <p class="sub">Help return an item to its owner. Keep one unique identifying detail private for verification.</p>
+      <form id="foundForm" class="panel report-form" data-type="Found">
+        <div class="form-grid">
+          <div class="field"><label for="foundName">Item name *</label><input id="foundName" name="name" placeholder="e.g. Black notebook" required maxlength="60"></div>
+          <div class="field"><label for="foundCategory">Category *</label>
+            <select id="foundCategory" name="category" required>
+              <option value="">Choose category</option><option>Electronics</option><option>Books & Stationery</option><option>IDs & Cards</option><option>Bags</option><option>Accessories</option><option>Keys</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field full"><label for="foundDesc">Item description *</label><textarea id="foundDesc" name="description" placeholder="Describe the item without sharing sensitive personal information..." required maxlength="500"></textarea></div>
+          <div class="field"><label for="foundLocation">Found location *</label><input id="foundLocation" name="location" placeholder="e.g. Canteen entrance" required maxlength="100"></div>
+          <div class="field"><label for="foundDate">Date and approximate time *</label><input id="foundDate" name="date" type="datetime-local" required></div>
+          <div class="field full"><label for="foundPhoto">Upload item photo (optional)</label><input id="foundPhoto" name="photo" type="file" accept="image/*"><span class="hint">Maximum 5 MB. Stored securely in cloud storage.</span></div>
+        </div>
+        <div class="form-actions"><button class="btn primary" type="submit">Submit found report</button><button class="btn outline" type="reset">Clear</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- BROWSE -->
+  <section id="browse" class="page">
+    <h1 class="page-title">Browse campus items</h1>
+    <p class="sub">Search reports and check whether an item has been found.</p>
+    <div class="toolbar">
+      <input id="searchInput" placeholder="Search item name, description or location..." aria-label="Search items">
+      <select id="typeFilter"><option value="All">All reports</option><option>Lost</option><option>Found</option></select>
+      <select id="categoryFilter"><option value="All">All categories</option><option>Electronics</option><option>Books & Stationery</option><option>IDs & Cards</option><option>Bags</option><option>Accessories</option><option>Keys</option><option>Other</option></select>
+    </div>
+    <div class="cards" id="browseCards"></div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="admin" class="page">
+    <div id="adminLoginBox" class="form-wrap" style="max-width:420px;margin-top:20px">
+      <div class="panel">
+        <h2 style="margin-top:0;color:var(--navy)">Admin Login</h2>
+        <p class="sub">Sign in with your college staff credentials to verify claims and manage reports.</p>
+        <form id="adminLoginForm">
+          <div class="field"><label for="adminEmail">Email</label><input id="adminEmail" type="email" required placeholder="admin@campusfind.com"></div>
+          <div class="field" style="margin-top:12px"><label for="adminPassword">Password</label><input id="adminPassword" type="password" required placeholder="••••••••"></div>
+          <div class="form-actions"><button class="btn primary" type="submit" style="width:100%">Log In</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div id="adminDashboard" style="display:none">
+      <div class="section-head" style="margin-top:0">
+        <div><h1 class="page-title">Admin dashboard</h1><p class="sub" style="margin-bottom:0">Review reports, verify private claims, and update item status.</p></div>
+        <button class="btn outline small" onclick="adminLogout()">Log out</button>
+      </div>
+      <div class="admin-grid">
+        <div class="admin-stat"><strong id="adminTotal">0</strong><span>Total reports</span></div>
+        <div class="admin-stat"><strong id="adminPending">0</strong><span>Pending review</span></div>
+        <div class="admin-stat"><strong id="adminResolved">0</strong><span>Returned / resolved</span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Type</th><th>Location</th><th>Claim Details (Private)</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="adminRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><strong>CampusFind</strong> · Smart Lost and Found System · B.Tech Design Thinking & Innovation Project</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<!-- CLAIM MODAL -->
+<div class="modal" id="claimModal">
+  <div class="modal-box">
+    <h3>Ownership verification</h3>
+    <p class="sub">Describe a private identifying detail not shown on this listing. Only the college admin can see this detail.</p>
+    <form id="claimForm">
+      <input type="hidden" id="claimId">
+      <div class="field"><label for="claimDetail">Private identifying detail *</label><textarea id="claimDetail" required maxlength="300" placeholder="Describe a detail only the true owner would know."></textarea></div>
+      <div class="field" style="margin-top:12px"><label for="claimContact">Your Name & Contact / Roll No. *</label><input id="claimContact" required maxlength="100" placeholder="e.g. Rahul, 26B81A0501, 98765xxxxx"></div>
+      <div class="modal-actions"><button type="button" class="btn outline" onclick="closeClaim()">Cancel</button><button class="btn primary" type="submit">Send claim for review</button></div>
+    </form>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
